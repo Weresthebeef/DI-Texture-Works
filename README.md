@@ -1,16 +1,16 @@
 # DI Texture Works
 
-A Windows desktop tool for finding, previewing, and extracting character textures from **Disney Infinity PC Gold Edition** assets.
+A Windows desktop tool for finding, previewing, and extracting asset textures from **Disney Infinity PC Gold Edition** assets.
 
-DI Texture Works follows texture references in material bundles (`.mtb` files), links them to available texture files, and organizes the results in a searchable character tree. A saved JSON index lets you return to your findings without rebuilding the index every time.
+DI Texture Works follows texture references in material bundles (`.mtb` files), links them to available texture files, and organizes the results in a searchable asset tree. A saved JSON index lets you return to your findings without rebuilding the index every time.
 
 This is a standalone **C# / .NET 8 WPF** application. Unity, QuickBMS, and AssetWiiUdio are not required to use it.
 
 ## Features
 
-- **Character-focused indexing:** discovers material references under the character folder, with targeted lookup of textures stored elsewhere in the assets directory.
-- **Material reference details:** shows texture IDs, material/shader information, sampler usage, source archives, and candidate matches.
-- **Searchable character tree:** browse characters and texture references; trees start collapsed.
+- **Asset types:** Characters, Vehicles, Toys, Props, Weapons, and Environments, with selectable scan scope. Only `toy_` names within Toy Box sources are grouped as Toys.
+- **Native material metadata:** reads matching 2.0/3.0 shader definitions, retaining texture IDs, sampler names or hashes, source archives, and candidate matches.
+- **Fast grouped browsing:** each category is capped at 600 assets; overflow uses Roman numerals. Category and texture rows load when expanded.
 - **Texture preview:** view supported images with Fit and 100% controls.
 - **Original extraction:** save the resolved source texture without converting it.
 - **PNG export:** export the supported decoded image at its original top-mip dimensions.
@@ -31,28 +31,34 @@ The project uses WPF, with Windows Forms for folder selection. No external NuGet
 
 ## Build and run
 
-Open a terminal in the folder containing `DITextureWorks.csproj`:
+Source is in `src/DITextureWorks`. Open `DITextureWorks.sln` in Visual Studio with the .NET desktop development workload, or run these commands from the repository root:
 
 ```powershell
-dotnet build -c Release
-dotnet run -c Release
+dotnet build DITextureWorks.sln -c Release
+dotnet run --project src/DITextureWorks/DITextureWorks.csproj -c Release
 ```
 
-Alternatively, open the project in Visual Studio with the .NET desktop development workload installed.
+The root SDK configuration selects an installed .NET 8 SDK. No external NuGet packages are required.
 
-To publish a self-contained 64-bit Windows build:
+To publish a framework-dependent build:
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+dotnet publish src/DITextureWorks/DITextureWorks.csproj -c Release -o publish
 ```
 
-The published application is `publish\DITextureWorks.exe`. A self-contained build does not require users to install the .NET runtime separately.
+To publish a self-contained 64-bit Windows build (requires the matching runtime pack):
+
+```powershell
+dotnet publish src/DITextureWorks/DITextureWorks.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+```
+
+The existing `DI Texture Works` directory contains the previously published app. New build/publish outputs, Visual Studio user files, and generated indexes are ignored by Git. The project and solution files remain included.
 
 ## Getting started
 
-1. Click **Choose Assets Folder** and select the game's `assets` directory or its `characters` subfolder.
-2. Click **Build / Rebuild Index**. The scanner discovers character material references and searches for their texture sources.
-3. Expand a character and select a texture reference.
+1. Click **Choose Assets Folder** and select the game folder, its `assets` directory, or a supported asset-type folder.
+2. Select the asset types to include, then click **Build / Rebuild Index**. The scanner follows their material references and performs targeted texture lookups.
+3. Expand a category (or its Roman-numeral continuation), an asset, and a texture reference.
 4. Review its resolution status, source details, and preview.
 5. Use **Extract Selected** for the original file, **Export PNG** for a decoded image, or **Export All Resolved** for batch extraction.
 
@@ -87,7 +93,7 @@ Unsupported, missing, or ambiguous sources are reported rather than silently rep
 
 - The primary target is **PC Gold Edition**. This is not a general Wii U/PS3/PS4 texture converter or a browser for arbitrary hashed console packages.
 - Reads loose files, ordinary ZIPs, and supported proprietary DI archives. Additional compression methods, encryption variants, and shader profiles may need further support.
-- Material references can be decoded without proving every texture's rendering role. PC colour-preview selection uses the reviewed slot convention; it does not reproduce all game shader behavior.
+- Material references can be decoded without proving every texture's rendering role. Known native sampler semantics are retained where supported; texture preview does not reproduce game shader behavior.
 - An unresolved reference means the tool did not resolve it within its supported lookup scope—not necessarily that the game is missing the asset.
 - Preview exports the top mip, not a complete mip chain or streaming-texture reconstruction.
 - The complete PC asset library has not been exhaustively validated. Scan and extraction diagnostics should be retained when reporting problems.
@@ -95,10 +101,15 @@ Unsupported, missing, or ambiguous sources are reported rather than silently rep
 
 ## Source layout
 
+Application files below are under `src/DITextureWorks`. The source README records format and validation details. Current source version: **0.7.0**.
+
 | File or folder | Purpose |
 |---|---|
 | `MainWindow.xaml` / `.cs` | Interface, indexing operations, tree, and preview controls |
-| `AssetScanner.cs` | Character discovery and texture-source resolution |
+| `AssetScanner.cs` | Selected asset discovery and texture-source resolution |
+| `AssetScopes.cs` / `AssetTreePages.cs` | Type classification, 600-asset pages, and sorted browsing |
+| `ArchiveFormats.cs` | Shared ordinary-ZIP detection, including 1.0/2.0 EOCD-first archives |
+| `PcShaderCatalog.cs` | Installed 2.0/3.0 shader metadata lookup |
 | `MtbTextureTable.cs` | Material texture-reference decoding |
 | `IndexModels.cs` | Saved index and source-reference models |
 | `TargetedArchive.cs` | Validated targeted DI archive-member reads |
