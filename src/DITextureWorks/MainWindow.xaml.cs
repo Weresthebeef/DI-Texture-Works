@@ -29,7 +29,13 @@ public partial class MainWindow : Window
  static string ConfigPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DITextureWorks","settings.json");
  static readonly JsonSerializerOptions JsonOptions=new(){WriteIndented=true,PropertyNameCaseInsensitive=true};
  public MainWindow():this(true){}
- public MainWindow(bool restoreSettings){InitializeComponent();if(!restoreSettings)return;try{if(File.Exists(ConfigPath)){var s=JsonSerializer.Deserialize<Settings>(File.ReadAllText(ConfigPath));if(s!=null){RootBox.Text=s.AssetsRoot;if(File.Exists(s.IndexFile))ReadIndex(s.IndexFile);}}}catch(Exception ex){Note(ex.Message);}}
+ public MainWindow(bool restoreSettings){InitializeComponent();InitializeScanScopes();if(!restoreSettings)return;try{if(File.Exists(ConfigPath)){var s=JsonSerializer.Deserialize<Settings>(File.ReadAllText(ConfigPath));if(s!=null){RootBox.Text=s.AssetsRoot;if(File.Exists(s.IndexFile))ReadIndex(s.IndexFile);}}}catch(Exception ex){Note(ex.Message);}}
+ void InitializeScanScopes()
+ {
+  var defaults=new ScanOptions().Categories;
+  foreach(string category in AssetScopes.Categories)
+   ScanScopes.Children.Add(new System.Windows.Controls.CheckBox{Content=category,IsChecked=defaults.Contains(category),Margin=new Thickness(0,2,12,2)});
+ }
  void Note(string message){Log.AppendText(message+Environment.NewLine);Log.ScrollToEnd();StatusText.Text=message;}
  void SaveSettings(){Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);File.WriteAllText(ConfigPath,JsonSerializer.Serialize(new Settings{AssetsRoot=RootBox.Text,IndexFile=indexPath},JsonOptions));}
  void ChooseRoot(object sender,RoutedEventArgs e){using var dialog=new System.Windows.Forms.FolderBrowserDialog{Description="Select PC Gold assets, game, or supported asset-type folder"};if(dialog.ShowDialog()==System.Windows.Forms.DialogResult.OK){ResetTextureCaches();RootBox.Text=dialog.SelectedPath;index=null;indexPath="";ClearPreview();AssetTree.Items.Clear();Details.Clear();SaveSettings();Note("Folder selected; build or load an index.");}}
@@ -53,7 +59,7 @@ public partial class MainWindow : Window
   finally{operation?.Dispose();operation=null;Busy(false);Beep();}
  }
  void WriteIndex(string path){if(index==null)return;Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);string temporary=path+".partial";try{File.WriteAllText(temporary,JsonSerializer.Serialize(index,JsonOptions));File.Move(temporary,path,true);}finally{if(File.Exists(temporary))File.Delete(temporary);}indexPath=path;SaveSettings();}
- void ReadIndex(string path){ResetTextureCaches();index=JsonSerializer.Deserialize<TextureIndex>(File.ReadAllText(path),JsonOptions)??throw new InvalidDataException("Empty index");AssetScopes.Upgrade(index);if(index.Categories.Count>0)foreach(var scope in ScanScopes.Children.OfType<System.Windows.Controls.CheckBox>())scope.IsChecked=index.Categories.Contains((string)scope.Content,StringComparer.OrdinalIgnoreCase);indexPath=path;RootBox.Text=index.AssetsRoot;SaveSettings();RenderTree();Note("Loaded cached index: "+path);if(index.Version<5)Note("Older index grouped by type. Rebuild with Toys and Vehicles enabled to discover their materials; loading an index does not rescan assets.");}
+ void ReadIndex(string path){ResetTextureCaches();index=JsonSerializer.Deserialize<TextureIndex>(File.ReadAllText(path),JsonOptions)??throw new InvalidDataException("Empty index");AssetScopes.Upgrade(index);if(index.Categories.Count>0)foreach(var scope in ScanScopes.Children.OfType<System.Windows.Controls.CheckBox>())scope.IsChecked=index.Categories.Contains((string)scope.Content,StringComparer.OrdinalIgnoreCase);indexPath=path;RootBox.Text=index.AssetsRoot;SaveSettings();RenderTree();Note("Loaded cached index: "+path);if(index.Version<7)Note("New optional scan categories are available. Select the sources you want and rebuild to discover additional assets (including Environments for worlds/tb_sr); loading an index does not rescan assets.");}
  void LoadIndex(object sender,RoutedEventArgs e){var d=new Microsoft.Win32.OpenFileDialog{Filter="JSON Index|*.json"};if(d.ShowDialog()==true)try{ReadIndex(d.FileName);}catch(Exception ex){System.Windows.MessageBox.Show(ex.Message);}}
  void SaveIndex(object sender,RoutedEventArgs e){if(index==null)return;var d=new Microsoft.Win32.SaveFileDialog{Filter="JSON Index|*.json",FileName="DI_TextureWorks_Index.json"};if(d.ShowDialog()==true){WriteIndex(d.FileName);Note("Saved "+d.FileName);}}
  void SearchChanged(object sender,TextChangedEventArgs e){if(AssetTree!=null)RenderTree();}

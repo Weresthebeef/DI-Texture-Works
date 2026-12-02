@@ -1,7 +1,7 @@
 namespace DITextureWorks;
 public sealed class TextureIndex
 {
- public int Version {get;set;}=5;
+ public int Version {get;set;}=7;
  public List<string> Categories {get;set;}=new();
  public string AssetsRoot {get;set;}="";
  public DateTime IndexedUtc {get;set;}=DateTime.UtcNow;

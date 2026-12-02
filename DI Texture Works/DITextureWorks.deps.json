@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v8.0": {
-      "DITextureWorks/0.7.0": {
+      "DITextureWorks/0.8.0": {
         "runtime": {
           "DITextureWorks.dll": {}
         }
@@ -14,7 +14,7 @@
     }
   },
   "libraries": {
-    "DITextureWorks/0.7.0": {
+    "DITextureWorks/0.8.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

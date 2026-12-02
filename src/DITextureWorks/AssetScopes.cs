@@ -8,11 +8,14 @@ public sealed class ScanOptions
 }
 public static class AssetScopes
 {
- public static readonly string[] Categories={"Characters","Vehicles","Toys","Props","Weapons","Environments"};
+ public static readonly string[] Categories={"Characters","Vehicles","Toys","Props","Weapons","Environments","Avatars","Exploders","Materials","Mission Assets","Realms","Choreographies","UI","Flash","Particles","Skydomes","Texture Materials"};
  static readonly (string Path,string Category)[] Roots={
   ("characters","Characters"),("vehicles","Vehicles"),
   ("rumpusobjects","Toys"),("objects_gameplay","Toys"),("env_assets/toybox","Toys"),
-  ("objects","Props"),("basicshapes","Props"),("weapons","Weapons"),("env_assets","Environments")
+  ("objects","Props"),("basicshapes","Props"),("weapons","Weapons"),("env_assets","Environments"),("worlds","Environments"),
+  ("avatars","Avatars"),("exploders","Exploders"),("materials","Materials"),("mission_data","Mission Assets"),
+  ("realms","Realms"),("choreographies","Choreographies"),("ui","UI"),("flash","Flash"),
+  ("particles","Particles"),("skydomes","Skydomes"),("textures","Texture Materials")
  };
  public static string NormalizeRoot(string path)
  {

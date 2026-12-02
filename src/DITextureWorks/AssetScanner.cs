@@ -113,6 +113,8 @@ public static class AssetScanner
    }
    string bucket=Path.Combine(root,"textures",id[..2]+".zip");if(File.Exists(bucket))external.Add(bucket);
   }
+  // A selected Texture Materials scan already visited these buckets.
+  external.ExceptWith(files);
   log($"Selected asset MTBs reference {wanted.Count:N0} texture IDs; checking {external.Count:N0} required external files/buckets only.");
   int done=0;
   foreach(string file in external.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase))

@@ -11,7 +11,7 @@
   <WrapPanel x:Name="Operations" Margin="0,0,0,8"><Button Content="Build / Rebuild Index" Click="BuildIndex" Padding="12,6" Margin="0,0,6,0"/><Button Content="Load JSON" Click="LoadIndex" Padding="12,6" Margin="0,0,6,0"/><Button Content="Save JSON" Click="SaveIndex" Padding="12,6" Margin="0,0,6,0"/><Button Content="Extract Selected" Click="ExtractSelected" Padding="12,6" Margin="0,0,6,0"/><Button Content="Export All Resolved" Click="ExportAll" Padding="12,6"/></WrapPanel>
 
   <WrapPanel x:Name="ScanScopes" Margin="0,0,0,8"><TextBlock Text="Include in rebuild:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-<CheckBox Content="Characters" IsChecked="true" Margin="0,0,12,0"/><CheckBox Content="Vehicles" IsChecked="true" Margin="0,0,12,0"/><CheckBox Content="Toys" IsChecked="true" Margin="0,0,12,0"/><CheckBox Content="Props" IsChecked="false" Margin="0,0,12,0"/><CheckBox Content="Weapons" IsChecked="false" Margin="0,0,12,0"/><CheckBox Content="Environments" IsChecked="false" Margin="0,0,12,0"/></WrapPanel>
+</WrapPanel>
   <DockPanel Margin="0,0,0,8"><TextBlock Text="Search:" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBox x:Name="SearchBox" TextChanged="SearchChanged"/></DockPanel>
 
  </StackPanel>

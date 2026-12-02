@@ -8,7 +8,7 @@ This is a standalone **C# / .NET 8 WPF** application. Unity, QuickBMS, and Asset
 
 ## Features
 
-- **Asset types:** Characters, Vehicles, Toys, Props, Weapons, and Environments, with selectable scan scope. Only `toy_` names within Toy Box sources are grouped as Toys.
+- **Asset types:** Characters, Vehicles, Toys, Props, Weapons, and Environments, with selectable scan scope. Environments includes material bundles in `assets/worlds`, including `tb_sr_*` world objects. Only `toy_` names within Toy Box sources are grouped as Toys.
 - **Native material metadata:** reads matching 2.0/3.0 shader definitions, retaining texture IDs, sampler names or hashes, source archives, and candidate matches.
 - **Fast grouped browsing:** each category is capped at 600 assets; overflow uses Roman numerals. Category and texture rows load when expanded.
 - **Texture preview:** view supported images with Fit and 100% controls.
@@ -101,7 +101,7 @@ Unsupported, missing, or ambiguous sources are reported rather than silently rep
 
 ## Source layout
 
-Application files below are under `src/DITextureWorks`. The source README records format and validation details. Current source version: **0.7.0**.
+Application files below are under `src/DITextureWorks`. The source README records format and validation details. Current source version: **0.8.0**.
 
 | File or folder | Purpose |
 |---|---|
@@ -128,3 +128,33 @@ For a useful issue report, include the application revision, game version, opera
 Developed through Disney Infinity archive, material, and texture research, including work shared with the AssetWiiUdio toolchain. Preserve applicable author credits and licenses when reusing source components.
 
 Disney Infinity and its assets belong to their respective rights holders. This is an unofficial community tool and is not affiliated with or endorsed by Disney or Avalanche Software. Game assets are not included.
+
+## Version 0.7.1
+
+Adds the previously omitted `assets/worlds` archives to environment discovery. Existing cached indexes must be rebuilt with Environments selected; opening an old index does not discover new sources. Categories remain capped at 600 entries per page.
+
+
+## Optional scan categories (0.8.0)
+
+The additional sources below have separate opt-in checkboxes. Select any combination
+before Build / Rebuild Index. Existing saved indexes and their selections are retained;
+loading an index does not discover these sources. Missing source folders in a game
+version are skipped. Categories keep the 600-entry limit and Roman-numeral overflow pages.
+
+| Category | Asset folder |
+|---|---|
+| Avatars | `avatars` |
+| Exploders | `exploders` |
+| Materials | `materials` |
+| Mission Assets | `mission_data` |
+| Realms | `realms` |
+| Choreographies | `choreographies` |
+| UI | `ui` |
+| Flash | `flash` |
+| Particles | `particles` |
+| Skydomes | `skydomes` |
+| Texture Materials | `textures` (material bundles stored with texture resources) |
+
+These categories discover MTB material references. They do not list every standalone
+image or video. Required texture buckets are still checked automatically for other
+selected categories. Large choreography and UI selections can take longer to index.
